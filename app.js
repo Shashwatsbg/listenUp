@@ -979,21 +979,28 @@ function getRecognition() {
             const message = window.isSecureContext
                 ? 'Allow microphone access to use voice commands.'
                 : 'Voice commands require HTTPS or localhost.';
+            if (voiceCommandStatus) voiceCommandStatus.textContent = message;
             showToast('Voice commands blocked', message);
             return;
         }
 
         if (event.error === 'audio-capture') {
-            showToast('No microphone found', 'Connect or enable a microphone and try again.');
+            const message = 'Connect or enable a microphone and try again.';
+            if (voiceCommandStatus) voiceCommandStatus.textContent = message;
+            showToast('No microphone found', message);
             return;
         }
 
         if (event.error === 'network') {
-            showToast('Voice recognition unavailable', 'Browser speech recognition service is unreachable or offline.');
+            const message = 'Speech-to-text service is unreachable here (use Chrome/Edge online, or press Cmd+K to type commands).';
+            if (voiceCommandStatus) voiceCommandStatus.textContent = message;
+            showToast('Voice recognition unavailable', message);
             return;
         }
 
-        showToast('Voice control error', `Error: ${event.error}. Try again or use keyboard shortcuts.`);
+        const fallbackMessage = `Error: ${event.error}. Try again or use Cmd+K / keyboard shortcuts.`;
+        if (voiceCommandStatus) voiceCommandStatus.textContent = fallbackMessage;
+        showToast('Voice control error', fallbackMessage);
     };
 
     recognition.onend = () => {
